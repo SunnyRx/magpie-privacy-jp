@@ -95,7 +95,7 @@ func main() {
 	stem := meta.Name + "-" + meta.Version
 	// Keep the source bundle independent from locally compiled binaries.
 	source := append([]entry(nil), multi...)
-	for _, name := range []string{"go.mod", ".gitattributes", ".gitignore", ".github/workflows/ci.yml", "scripts/smoke-magpie.ps1"} {
+	for _, name := range []string{"go.mod", ".gitattributes", ".gitignore", ".github/workflows/ci.yml", ".github/workflows/release.yml", "scripts/smoke-magpie.ps1"} {
 		source = append(source, entry{name, read(name), 0644})
 	}
 	for _, dir := range []string{"cmd/detect", "internal/detector", "internal/wire", "scripts/build"} {

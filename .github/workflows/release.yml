@@ -1,0 +1,122 @@
+name: Release and publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: 'Publish the universal tarball to npm'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Validate package version and tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg_name="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).name")"
+          pkg_ver="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          test "$pkg_name" = "magpie-privacy-jp"
+          [[ "$pkg_ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]
+          tag="v${pkg_ver}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$tag" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${pkg_ver}" >&2
+            exit 1
+          fi
+          echo "version=${pkg_ver}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Test, vet, race, and verify formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          go test -count=1 -cover ./...
+          go vet ./...
+          go test -race ./...
+          test -z "$(gofmt -l cmd internal scripts/build)"
+
+      - name: Verify committed bin/ binaries and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c bin/SHA256SUMS
+          for f in bin/detect bin/detect-darwin-amd64 bin/detect-darwin-arm64 bin/detect-linux-amd64 bin/detect-linux-arm64; do
+            test -x "$f"
+          done
+          test "$(printf '%s' '電話：０９０－１２３４－５６７８' | bin/detect --preview)" = '電話：[JP_PHONE]'
+
+      - name: Build and verify release archives
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          go run ./scripts/build
+          (cd dist && sha256sum -c SHA256SUMS)
+          tar -xf "dist/magpie-privacy-jp-${VERSION}.tgz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/package"
+          sha256sum -c bin/SHA256SUMS
+          test "$(bin/detect --version)" = "magpie-privacy-jp ${VERSION}"
+          test "$(printf '%s' '電話：０９０－１２３４－５６７８' | bin/detect --preview)" = '電話：[JP_PHONE]'
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --target "$GITHUB_SHA" \
+              --title "magpie-privacy-jp ${TAG}" \
+              --generate-notes
+          fi
+
+      - name: Publish universal tarball to npm
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_npm }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm --version
+          if npm view "magpie-privacy-jp@${VERSION}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "magpie-privacy-jp@${VERSION} is already published on npm; skipping."
+            exit 0
+          fi
+          tarball="dist/magpie-privacy-jp-${VERSION}.tgz"
+          if [ -n "${NPM_TOKEN}" ]; then
+            npmrc="$(mktemp "${RUNNER_TEMP}/npmrc.XXXXXX")"
+            trap 'rm -f "$npmrc"' EXIT
+            chmod 600 "$npmrc"
+            printf '//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" > "$npmrc"
+            npm publish "$tarball" --provenance --access public --registry=https://registry.npmjs.org --userconfig "$npmrc"
+          else
+            # Uses npm Trusted Publishing (GitHub OIDC via id-token: write, npm >= 11.5.1).
+            npm publish "$tarball" --provenance --access public --registry=https://registry.npmjs.org
+          fi
