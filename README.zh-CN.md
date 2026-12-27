@@ -1,12 +1,12 @@
 # magpie-privacy-jp
 
-[日本語](README.md) · [English](README.en.md) · [更新记录](CHANGELOG.md)
+[English](README.md) · [日本語](README.ja.md) · [更新记录](CHANGELOG.md)
 
 这是给 [Magpie](https://github.com/yetone/magpie) 用的第三方日本个人信息脱敏插件。检测器在本机按格式和上下文查找敏感片段，不联网、不上传原文、不写入原文日志，也无需下载模型。可与 Magpie 的其他规则和本地模型并用。
 
 ## 安装与验证
 
-1. 使用支持 `magpie.privacyRules` 的 Magpie。
+1. 使用支持 `magpie.privacyRules` 的 Magpie（v0.1.6690 或更高版本）。
    - **在 Magpie 内直接安装（推荐）**：在 Magpie 的「插件 → 发现」中搜索 `magpie-privacy-jp` 并安装，或运行 `magpie plugin add github:SunnyRx/magpie-privacy-jp`。仓库的 `bin/` 目录已包含 Windows、macOS、Linux 跨平台可执行文件，安装后即可直接使用。
    - **通过压缩包或本地目录安装**：解压对应平台的 ZIP 到长期保留的位置，在「插件」中添加直接包含 `package.json` 的文件夹，或在其上一级目录运行 `magpie plugin add ./magpie-privacy-jp`（本地目录安装后请勿随意移动）。
 2. 启用插件，进入「设置 → 隐私与安全」，开启「脱敏」及「脱敏个人信息」。在「日本个人信息」下选择需要的类别。**14 类初始均关闭。** 想减少对文案和程序代码的影响，建议先开个人编号、电话、在留卡和验证码，按需增加其他项。
@@ -43,6 +43,6 @@
 
 ## 构建
 
-安装 Go 1.22 或以上版本，在源码目录运行 `go test ./...`、`go vet ./...`、`go run ./scripts/build`。构建器只用标准库，在 `dist/` 生成 Windows、macOS、Linux 的 amd64 和 arm64 原生 ZIP、源码压缩包（`*-source.zip`）和 npm 格式的通用包（`.tgz`）。`dist/SHA256SUMS` 列出各压缩包的校验值，通用包内的 `bin/SHA256SUMS` 列出启动脚本和各平台可执行文件的校验值。Windows ARM64 原生版请用对应 ZIP。完整的测试步骤及格式参考见 [English](README.en.md#development)。
+安装 Go 1.22 或以上版本，在源码目录运行 `go test ./...`、`go vet ./...`、`go run ./scripts/build`。构建器只用标准库，在 `dist/` 生成 Windows、macOS、Linux 的 amd64 和 arm64 原生 ZIP、源码压缩包（`*-source.zip`）和 npm 格式的通用包（`.tgz`）。`dist/SHA256SUMS` 列出各压缩包的校验值，通用包内的 `bin/SHA256SUMS` 列出启动脚本和各平台可执行文件的校验值。Windows ARM64 原生版请用对应 ZIP。完整的测试步骤及格式参考见 [English](README.md#development)。
 
 MIT 许可证。

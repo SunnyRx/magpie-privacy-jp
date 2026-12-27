@@ -85,7 +85,7 @@ func main() {
 	check(err)
 	check(os.MkdirAll("dist", 0755))
 	var docs []entry
-	for _, name := range []string{"README.md", "README.zh-CN.md", "README.en.md", "CHANGELOG.md", "LICENSE", "icon.svg"} {
+	for _, name := range []string{"README.md", "README.ja.md", "README.zh-CN.md", "CHANGELOG.md", "LICENSE", "icon.svg"} {
 		docs = append(docs, entry{name, read(name), 0644})
 	}
 	// Never include the whole working folder or files outside the allowlist.

@@ -28,17 +28,20 @@
     "icon.svg",
     "LICENSE",
     "README.md",
+    "README.ja.md",
     "README.zh-CN.md",
-    "README.en.md",
     "CHANGELOG.md"
   ],
+  "engines": {
+    "magpie": ">=0.1.6690"
+  },
   "scripts": {
     "test": "go test ./...",
     "build": "go run ./scripts/build",
     "check": "go vet ./..."
   },
   "magpie": {
-    "icon": "https://raw.githubusercontent.com/SunnyRx/magpie-privacy-jp/main/icon.svg",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJKYXBhbmVzZSBwZXJzb25hbCBkYXRhIj4KICA8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIyMyIgZmlsbD0iIzE2MjYzYSIvPgogIDxwYXRoIGQ9Ik00OCAxNCA3NyAyNXYyMGMwIDE4LTEyIDI5LTI5IDM4QzMxIDc0IDE5IDYzIDE5IDQ1VjI1WiIgZmlsbD0iI2ZmZjhlZiIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNDIiIHI9IjE1IiBmaWxsPSIjZDczZDUwIi8+CiAgPHJlY3QgeD0iMjYiIHk9IjM5IiB3aWR0aD0iNDQiIGhlaWdodD0iNyIgcng9IjMuNSIgZmlsbD0iIzE2MjYzYSIvPgogIDxyZWN0IHg9IjM3IiB5PSI2MiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjMTYyNjNhIi8+Cjwvc3ZnPgo=",
     "name": "Japanese Personal Data",
     "summary": {
       "ja": "端末内で動作する日本の個人情報マスク規則（マイナンバー・電話・郵便番号・住所・氏名・口座・認証コード・在留カード等14項目）。",

@@ -1,52 +1,57 @@
 # magpie-privacy-jp
 
-[中文](README.zh-CN.md) · [English](README.en.md) · [変更履歴](CHANGELOG.md)
+[日本語](README.ja.md) · [中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
-[Magpie](https://github.com/yetone/magpie) で、日本の電話番号やマイナンバーなどを AI に送る前にマスクするための非公式プラグインです。日本語・中国語・英語の設定画面に対応しています。検出は端末内で行い、外部 API や追加のモデルは使いません。
+An independent Japanese privacy rule pack for [Magpie](https://github.com/yetone/magpie). A small Go program reads candidate text locally and reports ranges to the gateway. No model download, API key, runtime dependency, network access, original-text log or telemetry in the detector.
 
-## インストール
+## Install
 
-1. `magpie.privacyRules` に対応した Magpie を用意します。
-   - **Magpie から直接インストール（推奨）**：Magpie の「プラグイン → 発見（Discover）」で `magpie-privacy-jp` を検索してインストールするか、CLI で `magpie plugin add github:SunnyRx/magpie-privacy-jp` を実行します。
-   - **リリース ZIP / ローカルフォルダーからインストール**：Windows x64 などでは対応する ZIP を展開して移動しない場所に置き、プラグイン画面で **`package.json` があるフォルダー**を選択するか、親フォルダーから `magpie plugin add ./magpie-privacy-jp` を実行します。
-2. プラグインを有効にして、設定のプライバシーとセキュリティで、マスキングと個人情報のマスクをオンにします。「日本の個人情報」で必要な項目を選んでください。**初期状態では全項目がオフです。**
-3. 設定のプレビューで、たとえば `電話：０９０－１２３４－５６７８、注文番号：09012345678` を試してください。「日本の電話番号」をオンにすると、プラグインは電話番号だけに `JP_PHONE` を付けます。ほかのルールやモデルも独立して動作します。
+Use a Magpie release with `magpie.privacyRules` support (`>=0.1.6690`).
 
-macOS と Linux で ZIP の展開時に実行権限が失われた場合は、展開先で `chmod +x bin/detect` を実行します。プラグイン単体のプレビューは標準入力から UTF-8 で受け取ります。Windows では PowerShell 7 で `'〒１２３－４５６７' | .\bin\detect.exe --preview` を実行できます。出力例は `〒[JP_POSTAL]` です。このプレビューはすべてのルールを試すためのもので、Magpie の設定と置換後の表記は反映しません。
+- **Install in Magpie (recommended)**: Search for `magpie-privacy-jp` under **Plugins → Discover** and install it, or run `magpie plugin add github:SunnyRx/magpie-privacy-jp`. Prebuilt binaries for Windows, macOS and Linux are included in `bin/`.
+- **Install from a ZIP or local checkout**: Extract the ZIP for your OS and CPU into a stable folder and add the folder containing `package.json` on the Plugins page, or run `magpie plugin add ./magpie-privacy-jp` from its parent directory. On Unix, run `chmod +x bin/detect` in the folder if your unzip tool dropped the executable bit.
 
-検出器のバージョンは `./bin/detect --version`（Windows では `.\bin\detect.exe --version`）で確認できます。
+Enable the plugin, masking and personal data masking under Settings → Privacy & Security. Choose the categories under **Japanese personal data**. All start off. Try `電話：０９０－１２３４－５６７８、注文番号：09012345678` with Japanese phone numbers on. This pack should flag only the telephone value. Other enabled detectors may also flag content.
 
-## 検出する情報
+In a terminal, run `printf '%s' '〒１２３－４５６７' | ./bin/detect --preview` or `'〒１２３－４５６７' | .\bin\detect.exe --preview` in PowerShell 7. Expect `〒[JP_POSTAL]`. This standalone preview tries all rules and prints everything it misses. Use synthetic data. The gateway controls the real switches, actions, placeholders and restoration.
 
-- **マイナンバー** `JP_MY_NUMBER` は「個人番号」などの項目にある12桁の数字を対象にします。入力ミスがあってもマスクします。ラベルがなければ、単独の12桁か4桁ずつ区切られた数字で、検査用数字が合う場合に限ります。
-- **電話番号** `JP_PHONE` は携帯電話、050、固定電話、+81、0120・0800・0570 などが対象です。区切りがない国内の固定電話番号には「電話」などのラベルが必要です。全角数字、空白、括弧、複数のハイフン表記に対応しています。
-- **郵便番号** `JP_POSTAL` は `123-4567` の形式と、〒や「郵便番号」に続く7桁の数字を検出します。
-- **住所** `JP_ADDRESS` は都道府県・市区町村・町名・番地がそろった住所や、「住所」「送付先」などに続く一部の短い住所が対象です。建物名や部屋番号が残る場合があります。
-- **氏名・フリガナ** `JP_NAME` は「氏名」「お名前」「フリガナ」などの項目を見ます。本文中の人名は推測しません。創作の人物を氏名欄に書くとマスクされることがあります。
-- **預金口座** `JP_BANK` は銀行名、支店名、支店コード、口座番号などの項目と、一部のゆうちょの記号番号に対応しています。
-- **認証コード** `JP_OTP` は認証コードやワンタイムパスワードなどの表記と一緒にある4～8桁の数字が対象です。
-- **在留カード** `JP_RESIDENCE` は英字2文字、数字8桁、英字2文字の形式です。同じ形式の製品番号にご注意ください。
-- **運転免許証** `JP_LICENSE` は免許証番号などの項目にある12桁の数字、**基礎年金番号** `JP_PENSION` は該当項目にある10桁の数字です。
-- **健康保険** `JP_HEALTH` は被保険者の記号・番号、枝番、保険者番号のうち、ラベルから判断できる一部の形式に対応します。
-- **自動車のナンバー** `JP_PLATE` は地域名、3文字の分類番号、かな、車両の番号がそろった一般的な形式を対象にします。
-- **法人番号** `JP_CORPORATE` はラベルがあり検査用数字が合う13桁、**インボイス登録番号** `JP_INVOICE` は T と13桁の数字です。公開されている情報を扱うときは、必要に応じて選んでください。
+Run `./bin/detect --version` or `.\bin\detect.exe --version` on Windows to check the detector version.
 
-## プライバシーと制限
+## What is detected
 
-有効にしたルールがあると、検出器は Magpie から渡された原文を読み、該当箇所の UTF-8 バイト位置と分類、スコアを返します。プラグインには通信、テレメトリー、原文をファイルに保存する処理はありません。メモリーの即時消去は保証しません。置換・復元、記録、各項目の有効化は Magpie が行います。既存のローカルモデルと併用できます。
+- `JP_MY_NUMBER` checks the final digit for an isolated 12-digit value or a 4-4-4 sequence. Explicit fields such as 個人番号 also cover 12 digits with a transcription error.
+- `JP_PHONE` covers common domestic and +81 formats, mobile, fixed, IP and selected service numbers. Unformatted domestic landlines need a label. `JP_POSTAL` accepts hyphenated 3-4 or a labelled code.
+- `JP_ADDRESS` uses address fields or structured Japanese addresses with block numbers. `JP_NAME` requires explicit name or reading fields. `JP_PLATE` requires region, three-character class, kana and serial. Unusual addresses, buildings, nonstandard names and old plates can be missed.
+- `JP_BANK` covers labelled bank details and selected Japan Post account pairs. `JP_OTP` finds 4–8 digit verification codes with relevant context. `JP_HEALTH` handles selected labelled Japanese health insurance fields.
+- `JP_RESIDENCE` recognizes the two-letter, eight-digit, two-letter shape. `JP_LICENSE` and `JP_PENSION` require labelled 12- and 10-digit fields respectively.
+- `JP_CORPORATE` requires a labelled 13-digit number with a valid leading check digit. `JP_INVOICE` matches T and 13 digits without assuming a corporate check for a sole proprietor.
 
-形式による検出なので、誤検出や見落としがあります。機微な情報を送信する前に、架空の情報でプレビューを確認してください。画像・添付ファイルをこのプラグインが直接読み取ることはありません。Magpie を通らない通信やマスクを無効にした送信先には適用されません。送信先のデータ保持や学習に関する方針も変わりません。詳細は [Magpie 公式ドキュメント](https://usemagpie.ai/docs/ja/masking) を参照してください。
+## Data boundaries
 
-## 開発
+The detector sees raw text handed to it by Magpie, including text that may belong to categories subsequently filtered out by the host. It returns the original UTF-8 byte ranges, labels and scores, with no file or network I/O for detection. There is no guarantee of immediate memory erasure. No government service is queried. A match does not establish identity or issuance. Similar identifiers can be mistaken for one another. It does not inspect files or images on its own. Missed text, bypassed requests and providers exempted from masking can receive original values. Upstream logging, training and retention policies are independent. See [Magpie masking](https://usemagpie.ai/docs/masking).
 
-Go 1.22 以降と標準ライブラリだけでビルドできます。ソースのルートで以下を実行します。
+## Development
+
+Go 1.22 or later and its standard library suffice. From the source root run these commands.
 
 ```sh
-go test ./...
+go test -count=1 -cover ./...
 go vet ./...
+go test ./internal/detector -run '^$' -fuzz '^FuzzRanges$' -fuzztime=10s
 go run ./scripts/build
 ```
 
-`go run ./scripts/build` は `dist/` に Windows・macOS・Linux の amd64・arm64 用 ZIP、ソースアーカイブ（`*-source.zip`）、npm 形式の汎用パッケージ（`.tgz`）を作成します。各アーカイブのチェックサムは `dist/SHA256SUMS` に、汎用パッケージ内のランチャーと実行ファイルのチェックサムは同パッケージの `bin/SHA256SUMS` に記録されます。Windows ARM64 でネイティブ版を使う場合は専用 ZIP を選んでください。[実装と検証の詳細](README.en.md#development) もご覧ください。
+`go run ./scripts/build` disables module fetching for each target. It writes native ZIPs for Windows, macOS and Linux on amd64 and arm64, a source archive (`*-source.zip`) and a universal npm-layout `.tgz` to `dist/`. `dist/SHA256SUMS` lists the checksums of all archives. Inside the tarball, `bin/SHA256SUMS` lists the checksums of the POSIX launcher and the bundled binaries, including the Windows x64 executable. For native Windows ARM64 use the dedicated ZIP. The source directory becomes locally loadable after the build. The CI workflow tests the code and builds artifacts. It does not publish to npm or GitHub Releases.
 
-MIT License
+To reproduce the host smoke test with PowerShell 7 on Windows, supply a trusted Magpie CLI executable to `./scripts/smoke-magpie.ps1 -Magpie <path-to-magpie.exe> -CheckSwitches`. Use `-Plugin <extracted-folder>` for a release build. The script runs a fresh portable copy with temporary configuration and loopback ports. It calls Magpie's local preview with synthetic data for all 14 categories, then tests phone-only and all-off configurations. It never configures a model provider or calls a model. Magpie itself may attempt its own routine startup network requests. The script removes its own temporary directory on exit.
+
+The launcher speaks the [Magpie privacy helper protocol](https://github.com/yetone/magpie/blob/main/internal/pii/serve.go). A JSON greeting precedes little-endian request and reply frames. All spans are half-open UTF-8 byte offsets. Up to 1,024 texts, 1 MiB per text, 4 MiB of text and 65,536 spans per frame. Standalone preview accepts 1 MiB. Malformed input yields a generic failure with no original text. The host decides what happens on failure. See the [plugin runtime contract](https://github.com/yetone/magpie/blob/main/docs/subsystems/plugin-runtime.md).
+
+## Format references
+
+- [My Number check digit, Article 5 (e-Gov)](https://laws.e-gov.go.jp/law/426M60000008085#Mp-Ch_2-Se_1-At_5) and [Digital Agency FAQ](https://www.digital.go.jp/policies/mynumber_faq_01)
+- [MIC numbering plan](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/index.html) and [international dialling](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/q_and_a.html)
+- [National Tax Agency corporate number](https://www.houjin-bangou.nta.go.jp/shitsumon/shosai.html?selQaId=00007) and [invoice registration](https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/01-04.pdf)
+- [Driving licence format](https://www.npa.go.jp/laws/notification/menkyo20250310_76.pdf), [Japan Pension Service](https://www.nenkin.go.jp/section/faq/seidozenpan/kisoban/kisonenkinbango/20140807-02.html) and [Japan Post Bank](https://www.jp-bank.japanpost.jp/kojin/sokin/koza/kj_sk_kz_furikomi_ksk.html)
+
+MIT License. Independent implementation of the Magpie interface.
