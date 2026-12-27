@@ -69,7 +69,7 @@ func npmTar(files []entry) []byte {
 }
 func compile(osName, arch, ver, out string) {
 	cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-ldflags", "-s -w -buildid= -X main.version="+ver, "-o", out, "./cmd/detect")
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS="+osName, "GOARCH="+arch, "GOWORK=off", "GOPROXY=off", "GOTOOLCHAIN=local", "GOFLAGS=")
+	cmd.Env = append(cmd.Environ(), "CGO_ENABLED=0", "GOOS="+osName, "GOARCH="+arch, "GOWORK=off", "GOPROXY=off", "GOTOOLCHAIN=local", "GOFLAGS=")
 	cmd.Stderr = os.Stderr
 	check(cmd.Run())
 	check(os.Chmod(out, 0755))
