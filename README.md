@@ -9,7 +9,7 @@ An independent Japanese privacy rule pack for [Magpie](https://github.com/yetone
 Use a Magpie release with `magpie.privacyRules` support (`>=0.1.6690`).
 
 - **Install in Magpie (recommended)**: Search for `magpie-privacy-jp` under **Plugins → Discover** and install it, or run `magpie plugin add github:SunnyRx/magpie-privacy-jp`. Prebuilt binaries for Windows, macOS and Linux are included in `bin/`.
-- **Install from a ZIP or local checkout**: Extract the ZIP for your OS and CPU into a stable folder and add the folder containing `package.json` on the Plugins page, or run `magpie plugin add ./magpie-privacy-jp` from its parent directory. On Unix, run `chmod +x bin/detect` in the folder if your unzip tool dropped the executable bit.
+- **Install from a ZIP or local checkout**: Extract the ZIP for your OS and CPU into a stable folder and add the folder containing `package.json` on the Plugins page, or run `magpie plugin add ./magpie-privacy-jp` from its parent directory. On Unix, run `chmod +x bin/detect` (and `bin/detect-*` if present) in the folder if your unzip tool dropped the executable bit.
 
 Enable the plugin, masking and personal data masking under Settings → Privacy & Security. Choose the categories under **Japanese personal data**. All start off. Try `電話：０９０－１２３４－５６７８、注文番号：09012345678` with Japanese phone numbers on. This pack should flag only the telephone value. Other enabled detectors may also flag content.
 

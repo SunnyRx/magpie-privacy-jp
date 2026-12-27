@@ -13,8 +13,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: 'stable'
           cache: false
@@ -26,6 +26,16 @@ jobs:
       - name: Verify formatting
         shell: bash
         run: test -z "$(gofmt -l cmd internal scripts/build)"
+      - name: Verify committed bin/ binaries and checksums
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c bin/SHA256SUMS
+          for f in bin/detect bin/detect-darwin-amd64 bin/detect-darwin-arm64 bin/detect-linux-amd64 bin/detect-linux-arm64; do
+            test -x "$f"
+          done
+          test "$(printf '%s' '電話：０９０－１２３４－５６７８' | bin/detect --preview)" = '電話：[JP_PHONE]'
       - name: Build native archives and npm tarball
         if: runner.os == 'Linux'
         run: go run ./scripts/build
@@ -39,7 +49,7 @@ jobs:
           cd "$RUNNER_TEMP/package"
           sha256sum -c bin/SHA256SUMS
           test "$(printf '%s' '電話：０９０－１２３４－５６７８' | bin/detect --preview)" = '電話：[JP_PHONE]'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: runner.os == 'Linux'
         with:
           name: plugin-packages

@@ -20,7 +20,7 @@
 '郵便番号：〒１２３－４５６７' | .\bin\detect.exe --preview
 ```
 
-预期得到 `郵便番号：〒[JP_POSTAL]`。命令行预览开启所有检测器，使用便于阅读的方括号。Magpie 会按你的开关生成自己的占位符。macOS 或 Linux 解压后若丢失执行权限，在插件目录运行 `chmod +x bin/detect`。
+预期得到 `郵便番号：〒[JP_POSTAL]`。命令行预览开启所有检测器，使用便于阅读的方括号。Magpie 会按你的开关生成自己的占位符。macOS 或 Linux 解压后若丢失执行权限，在插件目录运行 `chmod +x bin/detect`（若为整仓或通用包则一并为 `bin/detect-*` 加上执行权限）。
 
 运行 `./bin/detect --version` 可查看检测器版本。Windows 下使用 `.\bin\detect.exe --version`。
 
