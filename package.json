@@ -1,0 +1,277 @@
+{
+  "name": "magpie-privacy-jp",
+  "version": "0.1.0",
+  "description": "Offline Japanese privacy rules for Magpie. 日本の個人情報を端末内で検出。日本个人信息本地脱敏。",
+  "license": "MIT",
+  "author": "SunnyRx",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SunnyRx/magpie-privacy-jp.git"
+  },
+  "homepage": "https://github.com/SunnyRx/magpie-privacy-jp#readme",
+  "bugs": {
+    "url": "https://github.com/SunnyRx/magpie-privacy-jp/issues"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "privacy",
+    "pii",
+    "japan",
+    "japanese",
+    "mynumber",
+    "個人情報",
+    "脱敏"
+  ],
+  "files": [
+    "bin",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "README.en.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "go test ./...",
+    "build": "go run ./scripts/build",
+    "check": "go vet ./..."
+  },
+  "magpie": {
+    "icon": "https://raw.githubusercontent.com/SunnyRx/magpie-privacy-jp/main/icon.svg",
+    "name": "Japanese Personal Data",
+    "summary": {
+      "ja": "端末内で動作する日本の個人情報マスク規則（マイナンバー・電話・郵便番号・住所・氏名・口座・認証コード・在留カード等14項目）。",
+      "zh": "本地离线日本个人信息脱敏规则包（14 类：个人编号、电话、邮编、地址、姓名、银行、验证码、在留卡、驾照、年金、健保、车牌、法人与发票号）。",
+      "en": "Offline Japanese personal data masking rules (14 categories: My Number, phone, postal, address, name, bank, OTP, residence card, licence, pension, health, plate, corporate, invoice)."
+    },
+    "privacyRules": {
+      "command": "bin/detect",
+      "args": [
+        "--rules"
+      ],
+      "name": {
+        "ja": "日本の個人情報",
+        "zh": "日本个人信息",
+        "en": "Japanese personal data"
+      },
+      "summary": {
+        "ja": "必要な項目だけオンにしてください。検出はこの端末内で行います。",
+        "zh": "仅开启需要的类别。检测在本机完成。",
+        "en": "Enable only the categories you need. Detection runs on this device."
+      },
+      "categories": [
+        {
+          "id": "my_number",
+          "label": "JP_MY_NUMBER",
+          "name": {
+            "ja": "マイナンバー",
+            "zh": "个人编号",
+            "en": "My Number"
+          },
+          "summary": {
+            "ja": "個人番号の明記、または検査用数字が合う単独・4桁区切りの番号",
+            "zh": "标有个人编号的 12 位数字，或校验通过的独立及分组号码",
+            "en": "Labelled values, or isolated or grouped numbers with a valid check digit"
+          },
+          "on": false
+        },
+        {
+          "id": "phone",
+          "label": "JP_PHONE",
+          "name": {
+            "ja": "日本の電話番号",
+            "zh": "日本电话号码",
+            "en": "Japanese phone numbers"
+          },
+          "summary": {
+            "ja": "携帯・固定・050・+81など。区切りのない固定電話はラベル付きのみ",
+            "zh": "手机、固话、050 和 +81 等。连续的本地固话号码须带标签",
+            "en": "Mobile, fixed, 050 and +81 numbers. Unformatted domestic landlines require a label"
+          },
+          "on": false
+        },
+        {
+          "id": "postal",
+          "label": "JP_POSTAL",
+          "name": {
+            "ja": "郵便番号",
+            "zh": "日本邮编",
+            "en": "Japanese postal codes"
+          },
+          "summary": {
+            "ja": "3桁と4桁をハイフンで区切るか、〒または郵便番号を明記",
+            "zh": "按 3-4 分组，或带 〒、郵便番号 等标签",
+            "en": "Hyphenated 3-4 digits or a postal field or 〒 mark"
+          },
+          "on": false
+        },
+        {
+          "id": "address",
+          "label": "JP_ADDRESS",
+          "name": {
+            "ja": "住所",
+            "zh": "日本地址",
+            "en": "Japanese addresses"
+          },
+          "summary": {
+            "ja": "番地を含む住所など。建物名や部屋番号は一部のみ対応",
+            "zh": "含番地等结构的地址。仅覆盖部分楼名和房间号",
+            "en": "Structured addresses. Only some building and room formats are supported"
+          },
+          "on": false
+        },
+        {
+          "id": "name",
+          "label": "JP_NAME",
+          "name": {
+            "ja": "氏名・フリガナ",
+            "zh": "姓名与注音",
+            "en": "Names and readings"
+          },
+          "summary": {
+            "ja": "氏名・フリガナなどの項目に限る",
+            "zh": "仅限氏名、フリガナ等明确字段",
+            "en": "Explicitly labelled name and reading fields only"
+          },
+          "on": false
+        },
+        {
+          "id": "bank",
+          "label": "JP_BANK",
+          "name": {
+            "ja": "預金口座・振込先",
+            "zh": "银行账户及转账信息",
+            "en": "Bank details"
+          },
+          "summary": {
+            "ja": "口座番号、支店コード、銀行名などの明記された項目、ゆうちょの記号番号",
+            "zh": "带标签的账号、支店代码、银行名及邮储记号番号等",
+            "en": "Labelled accounts, branches, bank names and Japan Post account pairs"
+          },
+          "on": false
+        },
+        {
+          "id": "otp",
+          "label": "JP_OTP",
+          "name": {
+            "ja": "認証コード",
+            "zh": "日文验证码",
+            "en": "Verification codes"
+          },
+          "summary": {
+            "ja": "認証コード・ワンタイムパスワードなどと書かれた数字",
+            "zh": "明确标明为验证码或一次性密码等的数字",
+            "en": "Numeric codes with a verification or one-time password label"
+          },
+          "on": false
+        },
+        {
+          "id": "residence",
+          "label": "JP_RESIDENCE",
+          "name": {
+            "ja": "在留カード番号",
+            "zh": "在留卡号",
+            "en": "Residence card numbers"
+          },
+          "summary": {
+            "ja": "英字2文字・数字8桁・英字2文字",
+            "zh": "两位英字、八位数字和两位英字",
+            "en": "Two letters, eight digits and two letters"
+          },
+          "on": false
+        },
+        {
+          "id": "license",
+          "label": "JP_LICENSE",
+          "name": {
+            "ja": "運転免許証番号",
+            "zh": "日本驾照号码",
+            "en": "Driving licence numbers"
+          },
+          "summary": {
+            "ja": "運転免許証番号などの項目にある12桁の数字",
+            "zh": "明确标为驾照号码等的 12 位数字",
+            "en": "Twelve digits in a driving licence field"
+          },
+          "on": false
+        },
+        {
+          "id": "pension",
+          "label": "JP_PENSION",
+          "name": {
+            "ja": "基礎年金番号",
+            "zh": "基础年金编号",
+            "en": "Basic pension numbers"
+          },
+          "summary": {
+            "ja": "基礎年金番号などの項目にある10桁の数字",
+            "zh": "明确标为基础年金编号等的 10 位数字",
+            "en": "Ten digits in a pension field"
+          },
+          "on": false
+        },
+        {
+          "id": "health",
+          "label": "JP_HEALTH",
+          "name": {
+            "ja": "健康保険の記号・番号",
+            "zh": "健康保险记号与编号",
+            "en": "Health insurance identifiers"
+          },
+          "summary": {
+            "ja": "被保険者の記号・番号、保険者番号などの項目。書式により対象外あり",
+            "zh": "识别部分带标签的被保险人记号、编号及保险机构编号",
+            "en": "Selected labelled member numbers, codes and insurer identifiers"
+          },
+          "on": false
+        },
+        {
+          "id": "plate",
+          "label": "JP_PLATE",
+          "name": {
+            "ja": "自動車のナンバー",
+            "zh": "日本车牌",
+            "en": "Japanese vehicle plates"
+          },
+          "summary": {
+            "ja": "地域名、分類番号、かな、一連指定番号の組み合わせ",
+            "zh": "地区名、分类号、假名与车辆序号的组合",
+            "en": "Region, class, kana and serial combinations"
+          },
+          "on": false
+        },
+        {
+          "id": "corporate",
+          "label": "JP_CORPORATE",
+          "name": {
+            "ja": "法人番号",
+            "zh": "法人编号",
+            "en": "Corporate numbers"
+          },
+          "summary": {
+            "ja": "法人番号と明記され、検査用数字が合う13桁。公開情報",
+            "zh": "带法人编号标签且校验通过的 13 位数字，属公开信息",
+            "en": "Labelled and checksum-valid 13-digit corporate numbers. Public information"
+          },
+          "on": false
+        },
+        {
+          "id": "invoice",
+          "label": "JP_INVOICE",
+          "name": {
+            "ja": "インボイス登録番号",
+            "zh": "发票登记号",
+            "en": "Invoice registration numbers"
+          },
+          "summary": {
+            "ja": "Tと数字13桁。事業者の登録状況は照会しません",
+            "zh": "T 加 13 位数字，仅识别格式，不查询登记状态",
+            "en": "T followed by 13 digits. No registry lookup"
+          },
+          "on": false
+        }
+      ]
+    }
+  }
+}

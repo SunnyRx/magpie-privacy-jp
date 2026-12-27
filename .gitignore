@@ -1,0 +1,15 @@
+/bin/*
+!/bin/detect
+!/bin/detect.exe
+!/bin/detect-darwin-amd64
+!/bin/detect-darwin-arm64
+!/bin/detect-linux-amd64
+!/bin/detect-linux-arm64
+!/bin/SHA256SUMS
+/dist/
+/.cache/
+*.test
+*.out
+*.tgz
+*.zip
+.DS_Store

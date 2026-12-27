@@ -1,0 +1,47 @@
+name: Test and package
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - run: go test -count=1 -cover ./...
+      - run: go vet ./...
+      - name: Race detector
+        if: runner.os == 'Linux'
+        run: go test -race ./...
+      - name: Verify formatting
+        shell: bash
+        run: test -z "$(gofmt -l cmd internal scripts/build)"
+      - name: Build native archives and npm tarball
+        if: runner.os == 'Linux'
+        run: go run ./scripts/build
+      - name: Verify release files and run Linux preview from the tarball
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
+          tar -xf dist/*.tgz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/package"
+          sha256sum -c bin/SHA256SUMS
+          test "$(printf '%s' '電話：０９０－１２３４－５６７８' | bin/detect --preview)" = '電話：[JP_PHONE]'
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: plugin-packages
+          path: dist/
+          if-no-files-found: error

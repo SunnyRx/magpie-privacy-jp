@@ -1,0 +1,7 @@
+* text=auto eol=lf
+bin/detect text eol=lf
+bin/SHA256SUMS text eol=lf
+bin/detect-* binary
+*.exe binary
+*.zip binary
+*.tgz binary
