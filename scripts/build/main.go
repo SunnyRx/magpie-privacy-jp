@@ -25,7 +25,6 @@ type entry struct {
 	mode fs.FileMode
 }
 
-var epoch = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 var sums []string
 
 func check(err error) {
@@ -39,11 +38,11 @@ func save(name string, data []byte) {
 	sums = append(sums, fmt.Sprintf("%x  %s\n", sha256.Sum256(data), name))
 	fmt.Printf("%s  %d bytes\n", name, len(data))
 }
-func nativeZip(files []entry) []byte {
+func nativeZip(files []entry, modTime time.Time) []byte {
 	var buf bytes.Buffer
 	z := zip.NewWriter(&buf)
 	for _, f := range files {
-		h := zip.FileHeader{Name: "magpie-privacy-jp/" + f.name, Method: zip.Deflate, Modified: epoch}
+		h := zip.FileHeader{Name: "magpie-privacy-jp/" + f.name, Method: zip.Deflate, Modified: modTime}
 		h.SetMode(f.mode)
 		w, err := z.CreateHeader(&h)
 		check(err)
@@ -53,12 +52,12 @@ func nativeZip(files []entry) []byte {
 	check(z.Close())
 	return buf.Bytes()
 }
-func npmTar(files []entry) []byte {
+func npmTar(files []entry, modTime time.Time) []byte {
 	var buf bytes.Buffer
 	gzipper := gzip.NewWriter(&buf)
 	w := tar.NewWriter(gzipper)
 	for _, f := range files {
-		h := tar.Header{Name: "package/" + f.name, Mode: int64(f.mode), Size: int64(len(f.data)), ModTime: epoch, Typeflag: tar.TypeReg, Format: tar.FormatUSTAR}
+		h := tar.Header{Name: "package/" + f.name, Mode: int64(f.mode), Size: int64(len(f.data)), ModTime: modTime, Typeflag: tar.TypeReg, Format: tar.FormatUSTAR}
 		check(w.WriteHeader(&h))
 		_, err := w.Write(f.data)
 		check(err)
@@ -82,6 +81,8 @@ func main() {
 		panic("invalid manifest")
 	}
 	windowsHeader, err := windowsManifest(manifest)
+	check(err)
+	modTime, err := resolveArchiveModTime(meta.Version, read("CHANGELOG.md"))
 	check(err)
 	check(os.MkdirAll("dist", 0755))
 	var docs []entry
@@ -108,7 +109,7 @@ func main() {
 			}
 		}
 	}
-	save(stem+"-source.zip", nativeZip(source))
+	save(stem+"-source.zip", nativeZip(source, modTime))
 	for _, target := range []string{"windows-amd64", "windows-arm64", "darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64"} {
 		osName, arch, _ := strings.Cut(target, "-")
 		universalName := defaultCommand + "-" + target
@@ -133,7 +134,7 @@ func main() {
 			multi = append(multi, entry{universalName, binary, 0755})
 		}
 		native := append([]entry{{"package.json", header, 0644}, {nativeName, binary, 0755}}, docs...)
-		save(stem+"-"+target+".zip", nativeZip(native))
+		save(stem+"-"+target+".zip", nativeZip(native, modTime))
 	}
 	var binHashes []string
 	for _, f := range multi {
@@ -145,7 +146,7 @@ func main() {
 	hashes := []byte(strings.Join(binHashes, ""))
 	check(os.WriteFile("bin/SHA256SUMS", hashes, 0644))
 	multi = append(multi, entry{"bin/SHA256SUMS", hashes, 0644})
-	save(stem+".tgz", npmTar(multi))
+	save(stem+".tgz", npmTar(multi, modTime))
 	sort.Strings(sums)
 	check(os.WriteFile("dist/SHA256SUMS", []byte(strings.Join(sums, "")), 0644))
 }
