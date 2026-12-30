@@ -12,8 +12,10 @@ func TestIDWordBoundaries(t *testing.T) {
 	checkValue(t, "JP_MY_NUMBER", "valid ", "1234-5678-9018", "")
 	checkValue(t, "JP_RESIDENCE", "valid ", "AB12345678CD", "")
 	checkValue(t, "JP_INVOICE", "paid: ", "T1234567890123", "")
-	checkValue(t, "JP_POSTAL", "paid ", "123-4567", "")
-	checkValue(t, "JP_POSTAL", "rapid ", "123-4567", "")
+	checkValue(t, "JP_POSTAL", "paid ", "123-4567", " Tokyo")
+	checkValue(t, "JP_POSTAL", "rapid ", "123-4567", " 東京都")
+	checkUnmatched(t, "paid 123-4567")
+	checkUnmatched(t, "rapid 123-4567")
 	for _, key := range []string{
 		"id", "bug", "trace_id", "order_id", "foo_id", "itemNumber", "型番", "型番号", "型式", "型コード", "品番", "品ID", "品No.",
 	} {

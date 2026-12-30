@@ -92,25 +92,39 @@ func normalize(src string) string {
 	return b.String()
 }
 
+// rawCursor maps monotonically increasing normalized byte offsets back to the
+// original UTF-8 text without building a per-byte index map.
+type rawCursor struct {
+	raw     string
+	rawPos  int
+	normPos int
+}
+
+func (c *rawCursor) advance(until int) int {
+	for c.normPos < until && c.rawPos < len(c.raw) {
+		r, size := utf8.DecodeRuneInString(c.raw[c.rawPos:])
+		if folded(c.raw, c.rawPos, r) != r {
+			c.normPos++
+		} else {
+			c.normPos += size
+		}
+		c.rawPos += size
+	}
+	return c.rawPos
+}
+
+func (c *rawCursor) runeAt(normOffset int) rune {
+	r, _ := utf8.DecodeRuneInString(c.raw[c.advance(normOffset):])
+	return r
+}
+
 // The ranges are sorted and disjoint. Walk both strings once, even for a
 // document made entirely of full-width text. No per-byte index map is needed.
 func restoreOffsets(raw string, hits []Span) {
-	rawPos, normPos := 0, 0
-	advance := func(until int) int {
-		for normPos < until && rawPos < len(raw) {
-			r, size := utf8.DecodeRuneInString(raw[rawPos:])
-			if folded(raw, rawPos, r) != r {
-				normPos++
-			} else {
-				normPos += size
-			}
-			rawPos += size
-		}
-		return rawPos
-	}
+	cur := rawCursor{raw: raw}
 	for i := range hits {
-		hits[i].Start = advance(hits[i].Start)
-		hits[i].End = advance(hits[i].End)
+		hits[i].Start = cur.advance(hits[i].Start)
+		hits[i].End = cur.advance(hits[i].End)
 	}
 }
 
@@ -156,7 +170,7 @@ func Scan(raw string) []Span {
 		}
 	}
 	run := maxDigitRun(s)
-	in := scanInput{text: s}
+	in := scanInput{raw: raw, text: s}
 	scanNumbers(&in, run, add)
 	scanBankNames(&in, add)
 	if hasTextHint(&in, run) {

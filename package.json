@@ -106,9 +106,9 @@
             "en": "Japanese postal codes"
           },
           "summary": {
-            "ja": "ハイフン区切りの3桁-4桁、または〒・「郵便番号」付きの7桁",
-            "zh": "按 3-4 分组，或带 〒、郵便番号 等标签",
-            "en": "Hyphenated 3-4 digits or a postal field or 〒 mark"
+            "ja": "〒・「郵便番号」付き、または住所文脈・単独の3桁-4桁",
+            "zh": "带 〒 或邮编标签，或独立及日本地址语境中的 3-4 格式",
+            "en": "Labelled or 〒 codes, or standalone or Japanese-address hyphenated 3-4 digits"
           },
           "on": false
         },

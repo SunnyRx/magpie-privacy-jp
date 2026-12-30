@@ -43,12 +43,13 @@ func fieldWithSeparator(label, key, sep, value string, accept func(string, strin
 	return fieldRule{label, foldedHints(key), re, accept}
 }
 
-func withoutUnit(_, tail string) bool      { return !followedByUnit(tail) }
-func corporateNumber(value, _ string) bool { return validCorporate(stripSeparators(value)) }
+func withoutUnit(_, tail string) bool          { return !followedByUnit(tail) }
+func nonRepetitiveDigits(value, _ string) bool { return !allSameDigit(stripSeparators(value)) }
+func corporateNumber(value, _ string) bool     { return validCorporate(stripSeparators(value)) }
 
 var fields = []fieldRule{
-	fieldWithSeparator(labelLicense, licenseKey, between+`(?:第[ ]*)?`, twelve, nil),
-	field(labelMyNumber, `マイ[ ・]?ナンバー(?:カード)?|個人番号(?:カード)?|`+englishLeft+`my[_ ]?number`, twelve, nil),
+	fieldWithSeparator(labelLicense, licenseKey, between+`(?:第[ ]*)?`, twelve, nonRepetitiveDigits),
+	field(labelMyNumber, `マイ[ ・]?ナンバー(?:カード)?|個人番号(?:カード)?|`+englishLeft+`my[_ ]?number`, twelve, nonRepetitiveDigits),
 	field(labelResidence, `(?:特定)?在留カード(?:番号)?|特別永住者証明書(?:番号)?|`+englishLeft+`residence[_ ]?card(?:[_ ]?(?:no|number))?`, residence, nil),
 	field(labelPension, `基礎年金(?:番号)?|年金手帳番号|基礎年金No\.?|`+englishLeft+`pension[_ ]?(?:no|number)`, `[0-9]{4}[ -]?[0-9]{6}`, nil),
 	field(labelHealth, `(?:健康保険(?:証)?(?:の)?|被保険者(?:証)?(?:の)?|保険証(?:の)?)(?:記号[・/ -]?番号|記号と番号|記号番号)`, `[A-Za-z\p{Han}0-9]{1,12}(?:[ \t]*[-・/][ \t]*|[ \t]+(?:番号[ :=]*)?)[0-9]{1,10}(?:[-/][0-9]{2})?`, nil),
@@ -64,7 +65,7 @@ var fields = []fieldRule{
 	field(labelBank, `ゆうちょ(?:銀行)?(?:の)?[ \t]*(?:記号[・/ -]?番号|口座|記号)?|郵便振替(?:口座)?(?:番号)?|記号[・/]番号`, `(?:1[0-9]{3}0(?:[ -][0-9])?(?:[ -]|[ \t]*番号[ :=]*)[0-9]{0,7}1|0[0-9]{3}0[ -][0-9][ -][0-9]{1,6})`, withoutUnit),
 	field(labelOTP, otpWord, otpValue, withoutUnit),
 	{labelOTP, foldedHints(otpAfter), regexp.MustCompile(`(?i)(?P<value>` + otpValue + `)[ \t]*(?:が|は|を|:|です[。 ]?)[ \t]*(?:お客様の|今回の|ログイン用の)?` + otpAfter), withoutUnit},
-	field(labelPostal, `〒|郵便番号|郵便コード|`+englishLeft+`(?:postal|zip)[_ ]?code`, `[0-9]{3}[ -]?[0-9]{4}`, nil),
+	field(labelPostal, `〒|郵便番号|郵便コード|`+englishLeft+`(?:postal|zip|post)[_ ]?code|`+englishLeft+`postcode`, `[0-9]{3}[ -]?[0-9]{4}`, nil),
 	field(labelCorporate, `法人番号|`+englishLeft+`corporate[_ ]?(?:no|number)`, `[0-9](?:[ -]?[0-9]{4}){3}|[0-9]{4}[ -][0-9]{2}[ -][0-9]{6}[ -]?[0-9]`, corporateNumber),
 }
 
@@ -97,7 +98,7 @@ type shapeRule struct {
 	minRun  int
 	hint    string
 	allowID *regexp.Regexp
-	accept  func(value, trimmed string) bool
+	accept  func(s string, start, end int, trimmed string) bool
 }
 
 var shapes = []shapeRule{
@@ -109,13 +110,66 @@ var shapes = []shapeRule{
 		allowID: regexp.MustCompile(`(?i)` + invoiceHeading + idEnd),
 	},
 	{label: labelResidence, re: regexp.MustCompile(`[A-Z]{2}[0-9]{8}[A-Z]{2}`), minRun: 8},
-	{label: labelPostal, re: regexp.MustCompile(`[0-9]{3}-[0-9]{4}`), minRun: 4, hint: "-"},
 }
 
-// A labelled My Number can contain a transcription error. Otherwise require
-// both a valid check digit and an isolated or fully grouped number.
-func unlabelledMyNumber(value, trimmed string) bool {
-	return (len(value) == 14 || trimmed == value) && validMyNumber(stripSeparators(value))
+var (
+	uuidPrefixRE     = regexp.MustCompile(`(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-$`)
+	prevBareNumRE    = regexp.MustCompile(`(?:^|[\s,\[({|])-?[0-9]{1,8}(?:\.[0-9]+)?[,;]?[ \t]+$`)
+	nextBareNumRE    = regexp.MustCompile(`^(?:[,;]?[ \t]+|[ \t]*[,;][ \t]*)-?[0-9]{1,8}(?:\.[0-9]+)?(?:$|[\s,;\]})|])`)
+	meshLinePrefixRE = regexp.MustCompile(`(?:^|\n)[ \t]*(?:f|v|vt|vn|vp|l|p|(?i:tri|face|quad|idx|indices))[ \t]+$`)
+)
+
+// A labelled My Number can contain a transcription error (except all-same
+// placeholder digits). Otherwise require a valid check digit, consistent
+// separators, and reject numeric tables/3D mesh index sequences.
+func unlabelledMyNumber(s string, start, end int, trimmed string) bool {
+	value := s[start:end]
+	if len(value) == 14 {
+		if value[4] != value[9] {
+			return false
+		}
+	} else if trimmed != value {
+		return false
+	}
+	if !validMyNumber(stripSeparators(value)) || uuidPrefixRE.MatchString(prefix(s, start)) {
+		return false
+	}
+	if len(value) == 14 && value[4] == ' ' {
+		return !meshOrSequenceMyNumber(s, start, end, value)
+	}
+	return true
+}
+
+func meshOrSequenceMyNumber(s string, start, end int, value string) bool {
+	pre := prefix(s, start)
+	if prevBareNumRE.MatchString(pre) || meshLinePrefixRE.MatchString(pre) {
+		return true
+	}
+	if nextBareNumRE.MatchString(s[end:min(len(s), end+32)]) {
+		return true
+	}
+	// Mesh vertex/face index triples never emit leading zeros and cluster tightly
+	// across any triangle/quad winding order.
+	if value[0] != '0' && value[5] != '0' && value[10] != '0' {
+		a, b, c := parseFourDigits(value[0:4]), parseFourDigits(value[5:9]), parseFourDigits(value[10:14])
+		if a > b {
+			a, b = b, a
+		}
+		if b > c {
+			b, c = c, b
+		}
+		if a > b {
+			a, b = b, a
+		}
+		if ((b == a+1 || c == b+1) && c-a <= 2000) || c-a <= 300 {
+			return true
+		}
+	}
+	return false
+}
+
+func parseFourDigits(s string) int {
+	return int(s[0]-'0')*1000 + int(s[1]-'0')*100 + int(s[2]-'0')*10 + int(s[3]-'0')
 }
 
 func (r shapeRule) scan(s, lower, trimmed string, run int, add emit) {
@@ -127,7 +181,7 @@ func (r shapeRule) scan(s, lower, trimmed string, run int, add emit) {
 		if !bounded(s, start, end, r.allowID) || otherDocRE.MatchString(prefix(s, start)) {
 			continue
 		}
-		if r.accept == nil || r.accept(s[start:end], trimmed) {
+		if r.accept == nil || r.accept(s, start, end, trimmed) {
 			add(start, end, r.label)
 		}
 	}
@@ -146,6 +200,7 @@ func scanNumbers(in *scanInput, run int, add emit) {
 	for _, r := range shapes {
 		r.scan(s, in.lowercase(), trimmed, run, add)
 	}
+	scanPostal(in, trimmed, run, add)
 	scanPhones(s, run, add)
 }
 
@@ -173,7 +228,7 @@ func joinedByHyphen(s string, start int) bool {
 }
 
 func rightEdge(s string, end int) bool {
-	return (end == len(s) || !asciiIdent(rune(s[end]))) && !(end+1 < len(s) && s[end] == '-' && decimal(s[end+1]))
+	return (end == len(s) || !asciiIdent(rune(s[end]))) && !(end+1 < len(s) && s[end] == '-' && asciiIdent(rune(s[end+1])))
 }
 
 // A counter and the first character of the next field can look alike.
@@ -219,10 +274,22 @@ var separators = strings.NewReplacer("-", "", " ", "", "(", "", ")", "")
 
 func stripSeparators(v string) string { return separators.Replace(v) }
 
+func allSameDigit(d string) bool {
+	if d == "" {
+		return false
+	}
+	for i := 1; i < len(d); i++ {
+		if d[i] != d[0] {
+			return false
+		}
+	}
+	return true
+}
+
 // J-LIS: the eleven digits are weighted from the right, cycling 2 through 7.
 // A correct digit does not prove that a number was ever issued.
 func validMyNumber(d string) bool {
-	if len(d) != 12 || !onlyDigitsRE.MatchString(d) || d == "000000000000" {
+	if len(d) != 12 || !onlyDigitsRE.MatchString(d) || allSameDigit(d) {
 		return false
 	}
 	sum := 0

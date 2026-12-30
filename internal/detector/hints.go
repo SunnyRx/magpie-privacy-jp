@@ -8,6 +8,7 @@ import (
 // Keep the folded copy local to a scan. Text-only Japanese fields don't need
 // it, and all case-insensitive fields can share it when it is needed.
 type scanInput struct {
+	raw   string
 	text  string
 	lower string
 }
