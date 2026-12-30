@@ -21,6 +21,9 @@
     "japanese",
     "mynumber",
     "個人情報",
+    "マイナンバー",
+    "マスキング",
+    "プライバシー",
     "脱敏"
   ],
   "files": [
@@ -44,7 +47,7 @@
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJKYXBhbmVzZSBwZXJzb25hbCBkYXRhIj4KICA8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHJ4PSIyMyIgZmlsbD0iIzE2MjYzYSIvPgogIDxwYXRoIGQ9Ik00OCAxNCA3NyAyNXYyMGMwIDE4LTEyIDI5LTI5IDM4QzMxIDc0IDE5IDYzIDE5IDQ1VjI1WiIgZmlsbD0iI2ZmZjhlZiIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNDIiIHI9IjE1IiBmaWxsPSIjZDczZDUwIi8+CiAgPHJlY3QgeD0iMjYiIHk9IjM5IiB3aWR0aD0iNDQiIGhlaWdodD0iNyIgcng9IjMuNSIgZmlsbD0iIzE2MjYzYSIvPgogIDxyZWN0IHg9IjM3IiB5PSI2MiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjMTYyNjNhIi8+Cjwvc3ZnPgo=",
     "name": "Japanese Personal Data",
     "summary": {
-      "ja": "端末内で動作する日本の個人情報マスク規則（マイナンバー・電話・郵便番号・住所・氏名・口座・認証コード・在留カード等14項目）。",
+      "ja": "端末内で動作する日本の個人情報マスキングルール（マイナンバー・電話番号・郵便番号・住所・氏名・口座・認証コード・在留カードなど14項目）。",
       "zh": "本地离线日本个人信息脱敏规则包（14 类：个人编号、电话、邮编、地址、姓名、银行、验证码、在留卡、驾照、年金、健保、车牌、法人与发票号）。",
       "en": "Offline Japanese personal data masking rules (14 categories: My Number, phone, postal, address, name, bank, OTP, residence card, licence, pension, health, plate, corporate, invoice)."
     },
@@ -73,7 +76,7 @@
             "en": "My Number"
           },
           "summary": {
-            "ja": "個人番号の明記、または検査用数字が合う単独・4桁区切りの番号",
+            "ja": "ラベル付きの12桁、または検査用数字が一致する単独・4桁区切りの番号",
             "zh": "标有个人编号的 12 位数字，或校验通过的独立及分组号码",
             "en": "Labelled values, or isolated or grouped numbers with a valid check digit"
           },
@@ -103,7 +106,7 @@
             "en": "Japanese postal codes"
           },
           "summary": {
-            "ja": "3桁と4桁をハイフンで区切るか、〒または郵便番号を明記",
+            "ja": "ハイフン区切りの3桁-4桁、または〒・「郵便番号」付きの7桁",
             "zh": "按 3-4 分组，或带 〒、郵便番号 等标签",
             "en": "Hyphenated 3-4 digits or a postal field or 〒 mark"
           },
@@ -133,7 +136,7 @@
             "en": "Names and readings"
           },
           "summary": {
-            "ja": "氏名・フリガナなどの項目に限る",
+            "ja": "「氏名」「フリガナ」などのラベル付き項目のみ",
             "zh": "仅限氏名、フリガナ等明确字段",
             "en": "Explicitly labelled name and reading fields only"
           },
@@ -148,7 +151,7 @@
             "en": "Bank details"
           },
           "summary": {
-            "ja": "口座番号、支店コード、銀行名などの明記された項目、ゆうちょの記号番号",
+            "ja": "ラベル付きの口座番号・支店コード・銀行名、ゆうちょの記号・番号",
             "zh": "带标签的账号、支店代码、银行名及邮储记号番号等",
             "en": "Labelled accounts, branches, bank names and Japan Post account pairs"
           },
@@ -163,7 +166,7 @@
             "en": "Verification codes"
           },
           "summary": {
-            "ja": "認証コード・ワンタイムパスワードなどと書かれた数字",
+            "ja": "認証コード・ワンタイムパスワードなどの表記に伴う4～8桁の数字",
             "zh": "明确标明为验证码或一次性密码等的数字",
             "en": "Numeric codes with a verification or one-time password label"
           },
@@ -253,7 +256,7 @@
             "en": "Corporate numbers"
           },
           "summary": {
-            "ja": "法人番号と明記され、検査用数字が合う13桁。公開情報",
+            "ja": "ラベル付きで検査用数字が一致する13桁。公開情報",
             "zh": "带法人编号标签且校验通过的 13 位数字，属公开信息",
             "en": "Labelled and checksum-valid 13-digit corporate numbers. Public information"
           },
@@ -268,7 +271,7 @@
             "en": "Invoice registration numbers"
           },
           "summary": {
-            "ja": "Tと数字13桁。事業者の登録状況は照会しません",
+            "ja": "Tと13桁の数字。登録状況の照会なし",
             "zh": "T 加 13 位数字，仅识别格式，不查询登记状态",
             "en": "T followed by 13 digits. No registry lookup"
           },
